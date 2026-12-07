@@ -1,71 +1,111 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <script src="lib/jquery.min.js"></script>
-    <script src="lib/qrcode.min.js"></script>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <link rel="stylesheet" href="qrcode.css" />
-    <link rel="stylesheet" href="temas/temas.css" />
-    <title>Menu</title>
+  <script src="lib/jquery.min.js"></script>
+  <script src="lib/qrcode.min.js"></script>
+  <script src="lib/JsBarcode.all.min.js"></script>
 
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
-    />
-  </head>
-  <body>
-    <div class="inicio">
-        <div>
-            <h3>Escolha uma Opção</h3>
-        </div>
-        <div class="toggle-container">
-          <input type="checkbox" id="custom-switch" hidden />
-          <label for="custom-switch" class="switch">
-            <span class="slider"></span>
-          </label>
-        </div>
+  <link rel="stylesheet" href="qrcode.css" />
+  <link rel="stylesheet" href="temas/temas.css" />
+  <title>Menu</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+</head>
+
+<body>
+  <div class="inicio">
+    <div>
+      <h3>Escolha uma Opção</h3>
     </div>
+    <div class="toggle-container">
+      <input type="checkbox" id="custom-switch" hidden />
+      <label for="custom-switch" class="switch">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
 
-    <button id="btn-print-selection" class="print-btn">
-      <i class="fas fa-camera"></i>Imprimir Seleção
-    </button>
+  <button id="btn-print-selection" class="print-btn">
+    <i class="fas fa-camera"></i>Imprimir Seleção
+  </button>
 
-    <button id="btn-read-qrcode" class="btn-read-qrcode">
-      <i class="fas fa-qrcode"></i>Ler QR Code da Tela
-    </button>
-    
-    <button id="btn-show-qr-generator" class="Gerador-btn">
-      <i class="fas fa-qrcode"></i>Gerador QR Code
-    </button>
+  <button id="btn-read-qrcode" class="btn-read-qrcode">
+    <i class="fas fa-qrcode"></i>Ler QR Code da Tela
+  </button>
 
-    <div id="qr-generator-section" class="qr-code-generator">
-      <div class="main-qrcode">
-        <h4>Gerador QR Code</h4>
-        <input type="text" class="qr-url" placeholder="URL ou texto" required/>
-        <p>Tamanho de 20 a 300px</p>
-        <input type="number" class="qr-size" value="128" min="20" max="300" />
+  <button id="btn-read-barcode" class="btn-read-barcode">
+    <i class="fas fa-barcode"></i>Ler Código de Barras da Tela
+  </button>
 
-        <button class="generate-qr-code">
-          <i class="fas fa-qrcode"></i>Gerar QRCODE
-        </button>
-      </div>
+  <button id="btn-show-qr-generator" class="Gerador-btn">
+    <i class="fas fa-qrcode"></i>Gerador QR Code
+  </button>
 
-      <div id="qrcode-container" style="margin-top: 15px"></div>
+  <div id="qr-generator-section" class="qr-code-generator">
+    <div class="main-qrcode">
+      <h4>Gerador QR Code</h4>
+      <input type="text" class="qr-url" placeholder="URL ou texto" required />
+      <p>Tamanho de 20 a 300px</p>
+      <input type="number" class="qr-size" value="128" min="20" max="300" />
 
-      <button id="btn-print-qrcode" class="print-btn" style="margin-top: 10px">
-        <i class="fas fa-print"></i> Imprimir QR Code
+      <button class="generate-qr-code">
+        <i class="fas fa-qrcode"></i>Gerar QRCODE
       </button>
     </div>
-    <div class="link">
-      <a href="https://github.com/simao-dev" target="_blank"
-      >Desenvolvido por simao.dev</a>
+
+    <div id="qrcode-container" style="margin-top: 15px"></div>
+
+    <button id="btn-print-qrcode" class="print-btn" style="margin-top: 10px">
+      <i class="fas fa-print"></i> Imprimir QR Code
+    </button>
+  </div>
+
+  <button id="btn-show-barcode-generator" class="barcode-btn">
+    <i class="fas fa-barcode"></i>Gerar Código de Barras
+  </button>
+
+  <div id="barcode-generator-section" class="barcode-generator">
+    <div class="main-barcode">
+      <h4>Gerador Código de Barras</h4>
+      <input type="text" class="barcode-data" placeholder="Ex: 7891234567895 (12 ou 13 dígitos)" required />
+      <p>Tamanho de 20 a 300px</p>
+      <input type="number" class="barcode-size" value="80" min="20" max="300" />
+      <p>Tipo de Código de Barras</p>
+      <select id="barcode-type" class="barcode-type">
+        <option value="EAN13">EAN-13 (GTIN-13)</option>
+        <option value="EAN8">EAN-8</option>
+        <option value="UPC">UPC</option>
+        <option value="ITF14">ITF-14 (DUN-14)</option>
+        <option value="CODE128">Code 128</option>
+        <option value="GS1-128">GS1-128</option>
+        <option value="ITF">Intercalado 2 de 5</option>
+        <option value="CODE39">Code 39</option>
+        <option value="codabar">Codabar</option>
+      </select>
+
+      <button class="generate-barcode">
+        <i class="fas fa-barcode"></i>Gerar Código de Barras
+      </button>
     </div>
 
-    <script src="popup.js"></script>
-    <script src="qrcode.js"></script>
-    <script src="temas/tema.js"></script>
-  </body>
+    <div id="barcode-container" style="margin-top: 15px"></div>
+
+    <button id="btn-print-barcode" class="print-btn" style="margin-top: 10px">
+      <i class="fas fa-print"></i> Imprimir Código de Barras
+    </button>
+  </div>
+  <div class="link">
+    <a href="https://github.com/simao-dev" target="_blank">Desenvolvido por simao.dev</a>
+  </div>
+
+  <script src="popup.js"></script>
+  <script src="qrcode.js"></script>
+  <script src="barcode.js"></script>
+  <script src="temas/tema.js"></script>
+</body>
+
 </html>

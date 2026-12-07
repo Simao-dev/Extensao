@@ -1,11 +1,29 @@
-// IMPORTAÇÃO DA BIBLIOTECA jsQR 
+// IMPORTAÇÃO DAS BIBLIOTECAS jsQR E ZXing
 try {
     importScripts('lib/jsQR.js'); 
 } catch (e) {
     console.error("Erro ao carregar jsQR.js no Service Worker:", e);
 }
 
-// FUNÇÃO DE DECODIFICAÇÃO 
+try {
+    importScripts('lib/zxing.min.js');
+} catch (e) {
+    console.error("Erro ao carregar zxing.min.js no Service Worker:", e);
+}
+
+const BARCODE_FORMAT_LABELS = {
+    EAN_13: 'EAN-13',
+    EAN_8: 'EAN-8',
+    UPC_A: 'UPC-A',
+    UPC_E: 'UPC-E',
+    ITF: 'ITF / Intercalado 2 de 5',
+    CODE_128: 'Code 128',
+    CODE_39: 'Code 39',
+    CODABAR: 'Codabar',
+    UPC_EAN_EXTENSION: 'Extensão UPC/EAN'
+};
+
+// FUNÇÃO DE DECODIFICAÇÃO DE QR CODE
 function decodeQRCode(imageData) {
     if (!self.jsQR) { 
         return "Erro: jsQR não está definido.";
@@ -18,6 +36,161 @@ function decodeQRCode(imageData) {
     );
 
     return code ? code.data : null; 
+}
+
+function rotateLuminances90(luminances, width, height) {
+    const rotated = new Uint8ClampedArray(width * height);
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            rotated[x * height + (height - 1 - y)] = luminances[y * width + x];
+        }
+    }
+    return rotated;
+}
+
+function padLuminances(luminances, width, height, pad) {
+    const dstW = width + pad * 2;
+    const dstH = height + pad * 2;
+    const padded = new Uint8ClampedArray(dstW * dstH);
+    padded.fill(255);
+    for (let y = 0; y < height; y++) {
+        const srcOff = y * width;
+        const dstOff = (y + pad) * dstW + pad;
+        padded.set(luminances.subarray(srcOff, srcOff + width), dstOff);
+    }
+    return { luminances: padded, width: dstW, height: dstH };
+}
+
+function buildUpscaledBinarizedBand(luminances, srcW, srcH, scaleX, pad, threshold) {
+    const y0 = Math.max(0, Math.floor(srcH * 0.05));
+    const y1 = Math.min(srcH, Math.ceil(srcH * 0.95));
+    const bandH = Math.max(1, y1 - y0);
+    const step = Math.max(1, Math.floor(bandH / 48));
+    const rows = [];
+    for (let y = y0; y < y1; y += step) {
+        rows.push(y);
+    }
+
+    const innerW = Math.max(1, Math.round(srcW * scaleX));
+    const dstW = innerW + pad * 2;
+    const dstH = rows.length + pad * 2;
+    const out = new Uint8ClampedArray(dstW * dstH);
+    out.fill(255);
+    const sx = srcW / innerW;
+
+    for (let r = 0; r < rows.length; r++) {
+        const srcOff = rows[r] * srcW;
+        const dstOff = (r + pad) * dstW + pad;
+        for (let x = 0; x < innerW; x++) {
+            const gx = (x + 0.5) * sx - 0.5;
+            const x0 = Math.max(0, Math.floor(gx));
+            const x1 = Math.min(srcW - 1, x0 + 1);
+            const wx = Math.max(0, gx - x0);
+            const v = luminances[srcOff + x0] * (1 - wx) + luminances[srcOff + x1] * wx;
+            out[dstOff + x] = v < threshold ? 0 : 255;
+        }
+    }
+
+    return { luminances: out, width: dstW, height: dstH };
+}
+
+function tryDecodeWithSource(Z, source, hints, binarizers) {
+    const reader = new Z.MultiFormatReader();
+    reader.setHints(hints);
+
+    const sources = [source, new Z.InvertedLuminanceSource(source)];
+    for (const src of sources) {
+        for (const Binarizer of binarizers) {
+            try {
+                const bitmap = new Z.BinaryBitmap(new Binarizer(src));
+                return reader.decodeWithState(bitmap);
+            } catch (e) {
+                // Tenta próximo binarizador / polaridade
+            }
+        }
+    }
+    return null;
+}
+
+function decodeLuminanceOrientation(Z, luminances, width, height, hints) {
+    const pad = 24;
+    const padded = padLuminances(luminances, width, height, pad);
+    const baseSource = new Z.RGBLuminanceSource(padded.luminances, padded.width, padded.height);
+    let result = tryDecodeWithSource(Z, baseSource, hints, [Z.HybridBinarizer, Z.GlobalHistogramBinarizer]);
+    if (result) return result;
+
+    let minL = 255;
+    let maxL = 0;
+    for (let i = 0; i < luminances.length; i++) {
+        const v = luminances[i];
+        if (v < minL) minL = v;
+        if (v > maxL) maxL = v;
+    }
+    const midThreshold = Math.round((minL + maxL) / 2);
+    const thresholds = Array.from(new Set([128, midThreshold, 105, 150]));
+
+    // Upscaling horizontal + binarização limpa recupera barras finas (ex.: boletos ITF) sob escala/anti-aliasing
+    for (const scaleX of [2, 4]) {
+        for (const threshold of thresholds) {
+            const band = buildUpscaledBinarizedBand(luminances, width, height, scaleX, pad, threshold);
+            const bandSource = new Z.RGBLuminanceSource(band.luminances, band.width, band.height);
+            result = tryDecodeWithSource(Z, bandSource, hints, [Z.GlobalHistogramBinarizer]);
+            if (result) return result;
+        }
+    }
+
+    return null;
+}
+
+// FUNÇÃO DE DECODIFICAÇÃO DE CÓDIGO DE BARRAS
+function decodeBarcode(imageData) {
+    if (!self.ZXing) {
+        return { error: "Erro: ZXing não está definido." };
+    }
+
+    const Z = self.ZXing;
+    const { width, height, data } = imageData;
+    if (width <= 0 || height <= 0) {
+        return null;
+    }
+
+    const total = width * height;
+    const luminances = new Uint8ClampedArray(total);
+    for (let i = 0; i < total; i++) {
+        const j = i * 4;
+        luminances[i] = (data[j] + 2 * data[j + 1] + data[j + 2]) >> 2;
+    }
+
+    const hints = new Map();
+    hints.set(Z.DecodeHintType.TRY_HARDER, true);
+    hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [
+        Z.BarcodeFormat.EAN_13,
+        Z.BarcodeFormat.EAN_8,
+        Z.BarcodeFormat.UPC_A,
+        Z.BarcodeFormat.UPC_E,
+        Z.BarcodeFormat.ITF,
+        Z.BarcodeFormat.CODE_128,
+        Z.BarcodeFormat.CODE_39,
+        Z.BarcodeFormat.CODABAR,
+        Z.BarcodeFormat.UPC_EAN_EXTENSION
+    ]);
+
+    let result = decodeLuminanceOrientation(Z, luminances, width, height, hints);
+
+    if (!result) {
+        const rotatedLuminances = rotateLuminances90(luminances, width, height);
+        result = decodeLuminanceOrientation(Z, rotatedLuminances, height, width, hints);
+    }
+
+    if (!result) {
+        return null;
+    }
+
+    const formatKey = Z.BarcodeFormat[result.getBarcodeFormat()];
+    return {
+        text: result.getText(),
+        format: BARCODE_FORMAT_LABELS[formatKey] || formatKey || ''
+    };
 }
 
 
@@ -97,39 +270,115 @@ async function processQRCode(dataUrl, cropX, cropY, cropWidth, cropHeight, tabId
 }
 
 
+// FUNÇÃO DE PROCESSAMENTO DO CÓDIGO DE BARRAS
+async function processBarcode(dataUrl, selection, tabId) {
+    try {
+        const response = await fetch(dataUrl);
+        const blob = await response.blob();
+        const imageBitmap = await createImageBitmap(blob);
+
+        const scaleX = selection.vw > 0 ? imageBitmap.width / selection.vw : (selection.dpr || 1);
+        const scaleY = selection.vh > 0 ? imageBitmap.height / selection.vh : (selection.dpr || 1);
+
+        const finalX = Math.max(0, Math.round(selection.x * scaleX));
+        const finalY = Math.max(0, Math.round(selection.y * scaleY));
+        const finalW = Math.min(imageBitmap.width - finalX, Math.round(selection.w * scaleX));
+        const finalH = Math.min(imageBitmap.height - finalY, Math.round(selection.h * scaleY));
+
+        if (finalW <= 0 || finalH <= 0) {
+            throw new Error("Área selecionada inválida.");
+        }
+
+        const canvas = new OffscreenCanvas(finalW, finalH);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(
+            imageBitmap,
+            finalX, finalY, finalW, finalH,
+            0, 0, finalW, finalH
+        );
+
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const decoded = decodeBarcode(imageData);
+
+        let payload;
+        if (decoded && decoded.error) {
+            payload = { success: false, result: decoded.error, format: '' };
+        } else if (decoded) {
+            payload = { success: true, result: decoded.text, format: decoded.format };
+        } else {
+            payload = {
+                success: false,
+                result: "Nenhum código de barras válido encontrado na área selecionada.",
+                format: ''
+            };
+        }
+
+        chrome.tabs.sendMessage(tabId, {
+            type: 'BARCODE_RESULT',
+            data: payload
+        }, () => {
+            if (chrome.runtime.lastError) {
+                console.warn(`Erro (silenciado) ao enviar BARCODE_RESULT para a tab ${tabId}:`, chrome.runtime.lastError.message);
+            }
+        });
+    } catch (error) {
+        console.error("Erro no processamento do Código de Barras:", error);
+        chrome.tabs.sendMessage(tabId, {
+            type: 'BARCODE_RESULT',
+            data: { success: false, result: `Erro ao processar Código de Barras: ${error.message}`, format: '' }
+        }, () => {
+            if (chrome.runtime.lastError) {
+                console.warn(`Erro (silenciado) ao enviar BARCODE_RESULT para a tab ${tabId}:`, chrome.runtime.lastError.message);
+            }
+        });
+    }
+}
+
+function isRestrictedUrl(url) {
+    if (!url) return true;
+    return (
+        url.startsWith('chrome://') ||
+        url.startsWith('edge://') ||
+        url.startsWith('chrome-extension://') ||
+        url.startsWith('about:')
+    );
+}
+
+function injectSelectionScript(file) {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        const tab = tabs[0];
+        if (tab && !isRestrictedUrl(tab.url)) {
+            chrome.scripting.executeScript({
+                target: { tabId: tab.id },
+                files: [file]
+            });
+        } else {
+            console.warn("Extensão bloqueada em páginas internas do navegador.");
+        }
+    });
+}
+
+
 // LISTENERS DE MENSAGENS
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
     // INICIAR SELEÇÃO PARA IMPRESSÃO
     if (request.action === 'START_PRINT_SELECTION') {
-        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-            const tab = tabs[0];
-            if (tab && !tab.url.startsWith('chrome://')) {
-                chrome.scripting.executeScript({
-                    target: { tabId: tab.id },
-                    files: ['print-selection.js'] 
-                });
-            } else {
-                console.warn("Extensão bloqueada em páginas internas do Chrome.");
-            }
-        });
+        injectSelectionScript('print-selection.js');
         return true;
     }
 
 
     // INICIAR SELEÇÃO PARA LEITURA QR CODE
     if (request.action === 'START_QR_READING') {
-        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-            const tab = tabs[0];
-            if (tab && !tab.url.startsWith('chrome://')) {
-                chrome.scripting.executeScript({
-                    target: { tabId: tab.id },
-                    files: ['qr-selection.js'] 
-                });
-            } else {
-                console.warn("Extensão bloqueada em páginas internas do Chrome.");
-            }
-        });
+        injectSelectionScript('qr-selection.js');
+        return true;
+    }
+
+
+    // INICIAR SELEÇÃO PARA LEITURA DE CÓDIGO DE BARRAS
+    if (request.action === 'START_BARCODE_READING') {
+        injectSelectionScript('barcode-selection.js');
         return true;
     }
 
@@ -181,6 +430,25 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             
             // Lógica de LEITURA QR CODE
             processQRCode(dataUrl, x * dpr, y * dpr, w * dpr, h * dpr, tabId);
+        });
+        return true;
+    }
+
+
+    // RECEBER ÁREA SELECIONADA DO SCRIPT DE CÓDIGO DE BARRAS
+    if (request.type === 'BARCODE_AREA_SELECTED') {
+        const tabId = sender.tab.id;
+
+        chrome.tabs.captureVisibleTab(null, { format: 'png' }, (dataUrl) => {
+            if (chrome.runtime.lastError || !dataUrl) {
+                const msg = chrome.runtime.lastError ? chrome.runtime.lastError.message : 'Falha ao capturar tela.';
+                chrome.tabs.sendMessage(tabId, {
+                    type: 'BARCODE_RESULT',
+                    data: { success: false, result: `Erro ao capturar tela: ${msg}`, format: '' }
+                }, () => {});
+                return;
+            }
+            processBarcode(dataUrl, request.data, tabId);
         });
         return true;
     }
