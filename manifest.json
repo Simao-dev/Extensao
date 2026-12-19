@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Impressão de Seleção",
-  "version": "2.0",
-  "description": "Tire prints da sua tela direto do navegador, Gere QRcodes ou crie cartões.",
+  "name": "Pscode",
+  "version": "2.1",
+  "description": "Capture e imprima áreas da tela, gere e leia QR Codes e códigos de barras em diversos formatos direto do navegador.",
   "permissions": ["activeTab", "scripting", "storage"],
   "background": {
     "service_worker": "background.js"
@@ -17,7 +17,7 @@
       "16": "icon/icon16x16.png",
       "32": "icon/icon32x32.png"
     },
-    "default_title": "Menu da Extensão",
+    "default_title": "Pscode",
     "default_popup": "popup.html"
   }
 }

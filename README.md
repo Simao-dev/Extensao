@@ -1,10 +1,10 @@
-# 🌟 Impressão de Seleção (Versão 2.1)
+# 🌟 Pscode (Versão 2.1)
 
 ## 📖 Visão Geral
 
-A extensão **Impressão de Seleção** é uma ferramenta multifuncional poderosa que centraliza utilidades essenciais do dia a dia. Ela permite que você interaja com o conteúdo visual da sua página de maneira rápida e eficiente, sem a necessidade de softwares externos ou downloads adicionais.
+A extensão **Pscode** é uma ferramenta multifuncional poderosa que centraliza utilidades essenciais do dia a dia. Ela permite que você interaja com o conteúdo visual da sua página de maneira rápida e eficiente, sem a necessidade de softwares externos ou downloads adicionais.
 
-| Detalhe |Impressão de Seleção  |
+| Detalhe | Pscode |
 | :--- | :--- |
 | **Versão Atual** | 2.1 |
 | **O que faz?** | Captura e imprime áreas específicas da tela, gera e decodifica códigos QR e códigos de barras em diversos formatos diretamente no navegador. |
@@ -15,7 +15,7 @@ A extensão **Impressão de Seleção** é uma ferramenta multifuncional poderos
 ## 🚀 Instalação e Primeiros Passos
 
 1.  **Acesse a Loja:** Abra a loja de extensões do seu navegador (ex: Chrome Web Store).
-2.  **Pesquise:** Procure por "Impressão de Seleção".
+2.  **Pesquise:** Procure por "Pscode".
 3.  **Instale:** Clique em **"Adicionar ao Chrome"** (ou o botão equivalente do seu navegador).
 4.  **Fixe o Ícone (Recomendado):** Para acesso rápido, clique no ícone de quebra-cabeça e, em seguida, no ícone de alfinete ao lado da extensão para fixá-la na barra de ferramentas.
 
