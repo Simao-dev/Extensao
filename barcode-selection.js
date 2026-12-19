@@ -200,17 +200,20 @@
 
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          chrome.runtime.sendMessage({
-            type: 'BARCODE_AREA_SELECTED',
-            data: {
-              x,
-              y,
-              w,
-              h,
-              dpr,
-              vw: window.innerWidth,
-              vh: window.innerHeight
-            }
+          chrome.storage.local.get(['readBarcodeType'], (stored) => {
+            chrome.runtime.sendMessage({
+              type: 'BARCODE_AREA_SELECTED',
+              data: {
+                x,
+                y,
+                w,
+                h,
+                dpr,
+                vw: window.innerWidth,
+                vh: window.innerHeight,
+                barcodeType: (stored && stored.readBarcodeType) || 'AUTO'
+              }
+            });
           });
         });
       });

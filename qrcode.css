@@ -2,9 +2,9 @@ body {
   width: 300px;
   padding: 20px;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #f7f7f7; 
-  color: #333; 
-  transition: background-color 0.4s, color 0.4s; 
+  background-color: #f7f7f7;
+  color: #333;
+  transition: background-color 0.4s, color 0.4s;
 }
 
 h3 {
@@ -83,7 +83,7 @@ button:hover {
   border: 1px solid #ddd;
   border-radius: 8px;
   padding: 15px;
-  background-color: #fff; 
+  background-color: #fff;
   transition: background-color 0.4s, border-color 0.4s;
 }
 
@@ -105,12 +105,12 @@ button:hover {
 }
 
 .Gerador-btn {
-  background-color: #8b5cf6; 
-  color: white; 
+  background-color: #8b5cf6;
+  color: white;
 }
 
 .Gerador-btn:hover {
-  background-color: #7c3aed; 
+  background-color: #7c3aed;
 }
 
 .barcode-btn {
@@ -192,6 +192,115 @@ button:hover {
   transition: background-color 0.4s, color 0.4s, border-color 0.4s;
 }
 
+.barcode-select-native-hidden {
+  display: none !important;
+}
+
+.barcode-select-wrapper {
+  position: relative;
+  width: 100%;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.barcode-select-trigger {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 0.9em;
+  font-weight: 500;
+  background-color: #ffffff;
+  color: #333;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.4s, color 0.4s, border-color 0.4s;
+}
+
+.barcode-select-trigger:hover {
+  box-shadow: none;
+  transform: none;
+  border-color: #0284c7;
+}
+
+.barcode-select-arrow {
+  margin-right: 0;
+  font-size: 0.8em;
+  opacity: 0.75;
+  transition: transform 0.2s ease;
+}
+
+.barcode-select-wrapper.is-open .barcode-select-arrow {
+  transform: rotate(180deg);
+}
+
+.barcode-select-menu {
+  display: none;
+  margin-top: 4px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background-color: #ffffff;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  position: relative;
+  z-index: 20;
+}
+
+.barcode-select-wrapper.is-open .barcode-select-menu {
+  display: block;
+}
+
+.barcode-select-option {
+  width: 100%;
+  padding: 8px 10px;
+  margin-bottom: 0;
+  border: none;
+  border-bottom: 1px solid #f1f5f9;
+  border-radius: 0;
+  background-color: transparent;
+  color: #333;
+  font-size: 0.86em;
+  font-weight: 500;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.barcode-select-option:last-child {
+  border-bottom: none;
+}
+
+.barcode-select-option:hover,
+.barcode-select-option:focus {
+  background-color: #e0f2fe;
+  color: #0369a1;
+  box-shadow: none;
+  transform: none;
+  outline: none;
+}
+
+.barcode-select-option.is-selected {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.barcode-option-info {
+  margin-right: 0;
+  font-size: 0.9em;
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+
 .generate-barcode {
   display: block;
   width: 100%;
@@ -209,14 +318,16 @@ button:hover {
   display: block;
   margin: 0 auto;
 }
+
 .label-input-section {
   margin-top: 20px;
   padding: 15px;
   border: 1px solid #ddd;
   border-radius: 8px;
-  background-color: #fff; 
+  background-color: #fff;
   transition: background-color 0.4s, border-color 0.4s;
 }
+
 .label-input-section h4 {
   margin-top: 0;
   margin-bottom: 15px;
@@ -258,6 +369,7 @@ input[type="number"] {
 .input-action-btn i.fas {
   margin-right: 8px;
 }
+
 .qr-url,
 .qr-size {
   padding: 0.5em;
@@ -292,6 +404,7 @@ input[type="number"] {
   color: #fff;
   transition: background-color 0.4s, color 0.4s;
 }
+
 p {
   margin-top: 20px;
   font-size: 14px;
@@ -332,6 +445,35 @@ input[type="text"] {
   background-color: #0369a1;
 }
 
+.barcode-reader {
+  display: none;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.barcode-reader * {
+  -webkit-box-sizing: border-box;
+  -moz-box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+.read-barcode-action {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 20px;
+  font-size: 14px;
+  border: none;
+  cursor: pointer;
+  background-color: #0284c7;
+  color: #fff;
+  transition: background-color 0.4s, color 0.4s;
+}
+
+.read-barcode-action:hover {
+  background-color: #0369a1;
+}
+
 .etiqueta-qrcode {
   padding: 10px 20px;
   background-color: #4b185a;
@@ -345,26 +487,26 @@ input[type="text"] {
 
 /* ESTILOS DARK MODE */
 body.dark-mode {
-    width: 300px;
-    padding: 20px;
-    background-color: #1f2937; 
-    color: #f9fafb; 
+  width: 300px;
+  padding: 20px;
+  background-color: #1f2937;
+  color: #f9fafb;
 }
 
 body.dark-mode h3,
 body.dark-mode h4 {
-    color: #e5e7eb; 
+  color: #e5e7eb;
 }
 
 body.dark-mode p {
-    color: #d1d5db; 
+  color: #d1d5db;
 }
 
 body.dark-mode .main-qrcode,
 body.dark-mode .main-barcode,
 body.dark-mode .label-input-section {
-    background-color: #374151; 
-    border-color: #4b5563;
+  background-color: #374151;
+  border-color: #4b5563;
 }
 
 body.dark-mode input[type="text"],
@@ -374,10 +516,28 @@ body.dark-mode .qr-url,
 body.dark-mode .qr-size,
 body.dark-mode .barcode-data,
 body.dark-mode .barcode-size,
-body.dark-mode .barcode-type {
-    background-color: #4b5563; 
-    color: #f9fafb;
-    border-color: #6b7280;
+body.dark-mode .barcode-type,
+body.dark-mode .barcode-select-trigger,
+body.dark-mode .barcode-select-menu {
+  background-color: #4b5563;
+  color: #f9fafb;
+  border-color: #6b7280;
+}
+
+body.dark-mode .barcode-select-option {
+  color: #f9fafb;
+  border-bottom-color: #6b7280;
+}
+
+body.dark-mode .barcode-select-option:hover,
+body.dark-mode .barcode-select-option:focus {
+  background-color: #1e3a8a;
+  color: #e0f2fe;
+}
+
+body.dark-mode .barcode-select-option.is-selected {
+  background-color: #374151;
+  color: #7dd3fc;
 }
 
 
@@ -385,142 +545,144 @@ body.dark-mode .input-action-btn,
 body.dark-mode .generate-qr-code,
 body.dark-mode .generate-barcode,
 body.dark-mode .btn-read-qrcode {
-    background-color: #3b82f6; 
-    color: #1f2937;
+  background-color: #3b82f6;
+  color: #1f2937;
 }
 
-body.dark-mode .btn-read-barcode {
-    background-color: #0ea5e9;
-    color: #1f2937;
+body.dark-mode .btn-read-barcode,
+body.dark-mode .read-barcode-action {
+  background-color: #0ea5e9;
+  color: #1f2937;
 }
 
 /* ESTILOS DARK MODE */
 
 
 body.dark-mode .Gerador-btn {
-    background-color: #8b5cf6;
-    color: #1f2937; 
+  background-color: #8b5cf6;
+  color: #1f2937;
 }
 
 body.dark-mode .barcode-btn {
-    background-color: #14b8a6;
-    color: #1f2937;
+  background-color: #14b8a6;
+  color: #1f2937;
 }
 
 body.dark-mode .barcode-error {
-    color: #fca5a5;
+  color: #fca5a5;
 }
 
 body.dark-mode .print-btn {
-    background-color: #10b981;
-    color: #1f2937;
+  background-color: #10b981;
+  color: #1f2937;
 }
 
 body.dark-mode .etiqueta-qrcode {
-    background-color: #8b5cf6; 
-    color: #1f2937;
+  background-color: #8b5cf6;
+  color: #1f2937;
 }
 
 
 
 /* ESTILOS DO TOGGLE SWITCH  */
 .toggle-container {
-    top: 20px;
-    right: 20px;
+  top: 20px;
+  right: 20px;
 }
 
 .switch {
-    position: relative;
-    display: inline-block;
-    width: 60px;
-    height: 34px;
-    background-color: #556c89; 
-    border-radius: 34px;
-    cursor: pointer;
-    transition: background-color 0.4s;
-    overflow: hidden;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 34px;
+  background-color: #556c89;
+  border-radius: 34px;
+  cursor: pointer;
+  transition: background-color 0.4s;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .slider {
-    position: absolute;
-    content: "";
-    height: 22px;
-    width: 22px;
-    left: 4px;
-    bottom: 3px;
-    background-color: white;
-    border-radius: 50%;
-    transition: transform 0.4s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    font-weight: bold;
-    z-index: 2;
+  position: absolute;
+  content: "";
+  height: 22px;
+  width: 22px;
+  left: 4px;
+  bottom: 3px;
+  background-color: white;
+  border-radius: 50%;
+  transition: transform 0.4s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: bold;
+  z-index: 2;
 }
 
 
 
-#custom-switch:checked + .switch .slider::after {
-    color: #f0f8ff; 
+#custom-switch:checked+.switch .slider::after {
+  color: #f0f8ff;
 }
 
 /* (Tema Claro / Checked) */
 .switch::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 25%;
-    transform: translate(-50%, -50%);
-    width: 20px;
-    height: 20px;
-    background-color: #ffd700; 
-    border-radius: 50%;
-    opacity: 0;
-    transition: opacity 0.4s ease-in-out;
-    z-index: 1;
-    box-shadow: 0 0 5px #ffd700, 0 0 10px rgba(255, 234, 0, 0.5);
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 25%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  background-color: #ffd700;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.4s ease-in-out;
+  z-index: 1;
+  box-shadow: 0 0 5px #ffd700, 0 0 10px rgba(255, 234, 0, 0.5);
 }
 
 /*(Tema Escuro / Unchecked)*/
 .switch::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    right: 25%;
-    transform: translate(50%, -50%);
-    width: 18px;
-    height: 18px;
-    background-color: #f0f8ff;
-    border-radius: 50%;
-    opacity: 1;
-    transition: opacity 0.4s ease-in-out;
-    z-index: 1;
-    box-shadow: inset 3px -3px 0 0 #c0c0c0; 
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 25%;
+  transform: translate(50%, -50%);
+  width: 18px;
+  height: 18px;
+  background-color: #f0f8ff;
+  border-radius: 50%;
+  opacity: 1;
+  transition: opacity 0.4s ease-in-out;
+  z-index: 1;
+  box-shadow: inset 3px -3px 0 0 #c0c0c0;
 }
 
 
-#custom-switch:checked + .switch {
-    background-color: #87ceeb; 
+#custom-switch:checked+.switch {
+  background-color: #87ceeb;
 }
 
 
-#custom-switch:checked + .switch .slider {
-    transform: translateX(26px);
+#custom-switch:checked+.switch .slider {
+  transform: translateX(26px);
 }
 
 
-#custom-switch:checked + .switch::before {
-    opacity: 1;
+#custom-switch:checked+.switch::before {
+  opacity: 1;
 }
 
 
-#custom-switch:checked + .switch::after {
-    opacity: 0;
+#custom-switch:checked+.switch::after {
+  opacity: 0;
 }
 
-.link, a {
+.link,
+a {
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
@@ -531,47 +693,47 @@ body.dark-mode .etiqueta-qrcode {
 @media print {
 
   body {
-      margin: 0;
-      padding: 0;
-      visibility: hidden;
-      display: block !important; 
-      min-height: auto !important;
-      height: auto !important;
+    margin: 0;
+    padding: 0;
+    visibility: hidden;
+    display: block !important;
+    min-height: auto !important;
+    height: auto !important;
   }
 
   @page {
-      margin-top: 0;
-      margin-bottom: 0;
+    margin-top: 0;
+    margin-bottom: 0;
   }
 
   #label-content {
-      visibility: visible !important;
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);  
-      width: auto;
-      max-width: fit-content; 
-      line-height: 1.2;
-      font-size: 10pt;
-      padding: 5mm; 
-      white-space: pre-wrap;
+    visibility: visible !important;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: auto;
+    max-width: fit-content;
+    line-height: 1.2;
+    font-size: 10pt;
+    padding: 5mm;
+    white-space: pre-wrap;
   }
 
-  #label-content canvas, 
+  #label-content canvas,
   #label-content img {
-      display: block;
-      margin: 0 auto;
+    display: block;
+    margin: 0 auto;
   }
-  
+
   #printImage {
-      visibility: visible !important; 
-      position: absolute; 
-      top: 0;
-      left: 0;
-      margin: 0 !important;
-      width: 100%; 
-      max-width: 100%;
-      height: auto;
-      box-shadow: none;
- }
+    visibility: visible !important;
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0 !important;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    box-shadow: none;
+  }
 }

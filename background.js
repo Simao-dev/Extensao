@@ -23,6 +23,60 @@ const BARCODE_FORMAT_LABELS = {
     UPC_EAN_EXTENSION: 'Extensão UPC/EAN'
 };
 
+const READ_TYPE_LABELS = {
+    AUTO: 'Automático',
+    EAN13: 'EAN-13',
+    EAN8: 'EAN-8',
+    UPC: 'UPC',
+    ITF14: 'ITF-14',
+    CODE128: 'Code 128',
+    'GS1-128': 'GS1-128',
+    ITF: 'Intercalado 2 de 5',
+    CODE39: 'Code 39',
+    codabar: 'Codabar'
+};
+
+function buildBarcodeHints(Z, barcodeType) {
+    const hints = new Map();
+    hints.set(Z.DecodeHintType.TRY_HARDER, true);
+
+    const formatMap = {
+        EAN13: [Z.BarcodeFormat.EAN_13],
+        EAN8: [Z.BarcodeFormat.EAN_8],
+        UPC: [Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E],
+        ITF14: [Z.BarcodeFormat.ITF],
+        ITF: [Z.BarcodeFormat.ITF],
+        CODE128: [Z.BarcodeFormat.CODE_128],
+        'GS1-128': [Z.BarcodeFormat.CODE_128],
+        CODE39: [Z.BarcodeFormat.CODE_39],
+        codabar: [Z.BarcodeFormat.CODABAR]
+    };
+
+    const selectedFormats = formatMap[barcodeType] || [
+        Z.BarcodeFormat.EAN_13,
+        Z.BarcodeFormat.EAN_8,
+        Z.BarcodeFormat.UPC_A,
+        Z.BarcodeFormat.UPC_E,
+        Z.BarcodeFormat.ITF,
+        Z.BarcodeFormat.CODE_128,
+        Z.BarcodeFormat.CODE_39,
+        Z.BarcodeFormat.CODABAR,
+        Z.BarcodeFormat.UPC_EAN_EXTENSION
+    ];
+
+    hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, selectedFormats);
+
+    if (barcodeType === 'ITF14') {
+        hints.set(Z.DecodeHintType.ALLOWED_LENGTHS, [14]);
+    } else if (barcodeType === 'ITF') {
+        const itfLengths = [];
+        for (let len = 6; len <= 48; len += 2) itfLengths.push(len);
+        hints.set(Z.DecodeHintType.ALLOWED_LENGTHS, itfLengths);
+    }
+
+    return hints;
+}
+
 // FUNÇÃO DE DECODIFICAÇÃO DE QR CODE
 function decodeQRCode(imageData) {
     if (!self.jsQR) { 
@@ -143,7 +197,7 @@ function decodeLuminanceOrientation(Z, luminances, width, height, hints) {
 }
 
 // FUNÇÃO DE DECODIFICAÇÃO DE CÓDIGO DE BARRAS
-function decodeBarcode(imageData) {
+function decodeBarcode(imageData, barcodeType = 'AUTO') {
     if (!self.ZXing) {
         return { error: "Erro: ZXing não está definido." };
     }
@@ -161,19 +215,7 @@ function decodeBarcode(imageData) {
         luminances[i] = (data[j] + 2 * data[j + 1] + data[j + 2]) >> 2;
     }
 
-    const hints = new Map();
-    hints.set(Z.DecodeHintType.TRY_HARDER, true);
-    hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [
-        Z.BarcodeFormat.EAN_13,
-        Z.BarcodeFormat.EAN_8,
-        Z.BarcodeFormat.UPC_A,
-        Z.BarcodeFormat.UPC_E,
-        Z.BarcodeFormat.ITF,
-        Z.BarcodeFormat.CODE_128,
-        Z.BarcodeFormat.CODE_39,
-        Z.BarcodeFormat.CODABAR,
-        Z.BarcodeFormat.UPC_EAN_EXTENSION
-    ]);
+    const hints = buildBarcodeHints(Z, barcodeType);
 
     let result = decodeLuminanceOrientation(Z, luminances, width, height, hints);
 
@@ -187,9 +229,14 @@ function decodeBarcode(imageData) {
     }
 
     const formatKey = Z.BarcodeFormat[result.getBarcodeFormat()];
+    let formatLabel = BARCODE_FORMAT_LABELS[formatKey] || formatKey || '';
+    if (barcodeType === 'GS1-128' || barcodeType === 'ITF14') {
+        formatLabel = READ_TYPE_LABELS[barcodeType];
+    }
+
     return {
         text: result.getText(),
-        format: BARCODE_FORMAT_LABELS[formatKey] || formatKey || ''
+        format: formatLabel
     };
 }
 
@@ -298,7 +345,8 @@ async function processBarcode(dataUrl, selection, tabId) {
         );
 
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const decoded = decodeBarcode(imageData);
+        const barcodeType = selection.barcodeType || 'AUTO';
+        const decoded = decodeBarcode(imageData, barcodeType);
 
         let payload;
         if (decoded && decoded.error) {
@@ -306,9 +354,13 @@ async function processBarcode(dataUrl, selection, tabId) {
         } else if (decoded) {
             payload = { success: true, result: decoded.text, format: decoded.format };
         } else {
+            const typeLabel = READ_TYPE_LABELS[barcodeType];
+            const notFoundMsg = barcodeType !== 'AUTO' && typeLabel
+                ? `Nenhum código de barras (${typeLabel}) válido encontrado na área selecionada.`
+                : "Nenhum código de barras válido encontrado na área selecionada.";
             payload = {
                 success: false,
-                result: "Nenhum código de barras válido encontrado na área selecionada.",
+                result: notFoundMsg,
                 format: ''
             };
         }
@@ -378,6 +430,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
     // INICIAR SELEÇÃO PARA LEITURA DE CÓDIGO DE BARRAS
     if (request.action === 'START_BARCODE_READING') {
+        if (request.barcodeType && chrome.storage && chrome.storage.local) {
+            chrome.storage.local.set({ readBarcodeType: request.barcodeType });
+        }
         injectSelectionScript('barcode-selection.js');
         return true;
     }

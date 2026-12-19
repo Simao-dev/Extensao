@@ -7,7 +7,7 @@ A extensão **Impressão de Seleção** é uma ferramenta multifuncional poderos
 | Detalhe |Impressão de Seleção  |
 | :--- | :--- |
 | **Versão Atual** | 2.1 |
-| **O que faz?** | Captura e imprime áreas específicas da tela, gera códigos QR personalizados e decodifica códigos QR visíveis em qualquer página web. |
+| **O que faz?** | Captura e imprime áreas específicas da tela, gera e decodifica códigos QR e códigos de barras em diversos formatos diretamente no navegador. |
 | **Compatibilidade** | Google Chrome, Microsoft Edge e navegadores baseados em Chromium. |
 
 ---
@@ -42,7 +42,18 @@ Decodifique instantaneamente qualquer código QR visível no seu navegador.
 
 > **Dica:** Certifique-se de que a seleção cubra apenas o QR Code para resultados mais precisos.
 
-### 3. ✏️ Gerador de QR Code
+### 3. 📊 Leitura de Código de Barras da Tela
+
+Decodifique códigos de barras visíveis em páginas web, imagens ou PDFs abertos no navegador.
+
+1.  Clique no **ícone da extensão** e clique em **"Ler Código de Barras da Tela"** para abrir as opções de leitura.
+2.  **Escolha o Tipo de Código:** Selecione **Automático (Todos)** ou um formato específico (**EAN-13**, **EAN-8**, **UPC**, **ITF-14**, **Code 128**, **GS1-128**, **Intercalado 2 de 5 (Boleto/ITF)**, **Code 39** ou **Codabar**). Ao passar o mouse sobre cada opção da lista, um aviso mostra onde aquele formato costuma ser mais usado.
+3.  Clique em **"Selecionar na Tela"** e arraste o cursor desenhando um retângulo ao redor do código de barras.
+4.  Um **pop-up de resultado** será exibido com o tipo identificado, o valor decodificado e o botão **"Copiar"**.
+
+> **Dica:** Para códigos **EAN-13** iniciados com `0`, selecionar diretamente **EAN-13 (GTIN-13)** evita que o leitor o converta para **UPC-A**. Em boletos ou códigos muito finos, manter um pequeno espaço branco nas laterais e zoom entre `100%` e `125%` melhora a precisão.
+
+### 4. ✏️ Gerador de QR Code
 
 Crie e imprima seus próprios códigos QR a partir de textos ou links.
 
@@ -51,7 +62,26 @@ Crie e imprima seus próprios códigos QR a partir de textos ou links.
 3.  **Gere o Código:** Clique em **"Gerar QRCODE"**. O código será exibido logo abaixo.
 4.  **Imprima:** Clique em **"Imprimir QR Code"** ( $\text{Impressora}$ ) para abrir o código em uma nova aba e imprimi-lo.
 
-### 4. 🎨 Personalização de Temas (Claro e Escuro)
+### 5. 🏷️ Gerador de Código de Barras
+
+Gere e imprima códigos de barras personalizados em múltiplos padrões direto do menu da extensão.
+
+1.  Clique no ícone da extensão e clique em **"Gerar Código de Barras"** para expandir a seção.
+2.  **Insira os Dados:** Informe o texto ou sequência numérica compatível com o formato escolhido.
+3.  **Defina o Tamanho:** Escolha a altura das barras entre `20` e `300px`.
+4.  **Selecione o Tipo:** Escolha um dos formatos suportados (passe o mouse sobre as opções para ver exemplos de uso):
+    * **EAN-13 (GTIN-13)**
+    * **EAN-8**
+    * **UPC**
+    * **ITF-14 (DUN-14)**
+    * **Code 128**
+    * **GS1-128**
+    * **Intercalado 2 de 5**
+    * **Code 39**
+    * **Codabar**
+5.  **Gere e Imprima:** Clique em **"Gerar Código de Barras"** para visualizar e depois em **"Imprimir Código de Barras"** para abrir em uma nova aba de impressão.
+
+### 6. 🎨 Personalização de Temas (Claro e Escuro)
 
 Você pode alternar a aparência do menu pop-up entre o tema Claro e o Escuro. Sua preferência é salva e aplicada automaticamente.
 
@@ -68,6 +98,7 @@ Você pode alternar a aparência do menu pop-up entre o tema Claro e o Escuro. S
 **Sim, a extensão é segura.** Ela utiliza as seguintes permissões essenciais para funcionar:
 
 * **`activeTab` e `scripting`:** Permitem que a extensão execute scripts e acesse o conteúdo da aba **somente quando você clica no ícone dela**. Não há monitoramento de histórico de navegação.
+* **`storage`:** Salva localmente suas preferências, como o tema (Claro/Escuro) e o último tipo selecionado para leitura de código de barras.
 
 ### ❓ O que acontece com a imagem que eu seleciono?
 
@@ -78,9 +109,10 @@ A imagem é capturada, recortada no *background* da extensão e imediatamente ex
 * **Páginas Especiais do Navegador:** Por motivos de segurança, o navegador **bloqueia** qualquer extensão em páginas internas, como a página de Configurações (`chrome://settings`) ou a Loja de Extensões.
 * **Permissão de Foco:** Garanta que você tenha **clicado no ícone da extensão** antes de tentar a função. Isso garante a permissão temporária para interagir com a aba.
 
-### ❓ Tentei ler um QR Code, mas recebi a mensagem "Nenhum QR Code válido encontrado".
+### ❓ Tentei ler um QR Code ou Código de Barras, mas recebi a mensagem "Nenhum encontrado".
 
-* Verifique se a seleção que você desenhou **englobe o código QR por completo** e contenha o mínimo possível de elementos de fundo.
+* **QR Code:** Verifique se a seleção **engloba o código por completo** com o mínimo possível de elementos de fundo.
+* **Código de Barras:** Selecione o tipo específico no menu de leitura, deixe uma pequena margem branca nas laterais das barras e evite incluir textos ou bordas de tabela dentro da seleção. Em PDFs ou boletos com barras muito finas, aumente levemente o zoom da página (`100%`–`125%`).
 
 ## 📧 Contato e Suporte
 
