@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Novidades do Pscode</title>
+  <link rel="stylesheet" href="pages.css" />
+</head>
+<body>
+  <div class="page-container">
+    <header class="topbar">
+      <div class="brand">
+        <img src="icon/icon128x128.png" alt="Ícone do Pscode" />
+        <div>
+          <h1 class="brand-title">Pscode — O que há de novo</h1>
+          <p class="brand-subtitle">A extensão foi atualizada com novos recursos</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="ext-version" class="version-badge">Versão 2.1</span>
+        <button id="btn-toggle-theme" type="button" class="theme-btn">Tema Escuro</button>
+      </div>
+    </header>
+
+    <section class="hero-card">
+      <span class="hero-tag">Atualização</span>
+      <h2>Agora a extensão se chama Pscode!</h2>
+      <p>
+        Além de manter a impressão por seleção e as ferramentas de QR Code, esta atualização traz <strong>geração e leitura completa de Códigos de Barras</strong> diretamente no navegador, com dicas interativas para facilitar a escolha de cada formato.
+      </p>
+    </section>
+
+    <h2 class="section-title">Principais novidades e como usar</h2>
+    <section class="features-grid">
+      <article class="feature-card">
+        <span class="feature-pill pill-cyan">Novo: Leitura na Tela</span>
+        <h3>Ler Código de Barras da Tela</h3>
+        <ol>
+          <li>Abra o menu do <strong>Pscode</strong> e clique em <strong>Ler Código de Barras da Tela</strong>.</li>
+          <li>Escolha <strong>Automático (Todos)</strong> ou selecione o formato específico do código.</li>
+          <li>Clique em <strong>Selecionar na Tela</strong> e desenhe um retângulo ao redor do código.</li>
+          <li>O resultado aparece com o tipo identificado e o botão <strong>Copiar</strong>.</li>
+        </ol>
+      </article>
+
+      <article class="feature-card">
+        <span class="feature-pill pill-teal">Novo: Gerador</span>
+        <h3>Gerar Código de Barras</h3>
+        <ol>
+          <li>Clique em <strong>Gerar Código de Barras</strong> no menu da extensão.</li>
+          <li>Informe os dados e o tamanho desejado (<code>20</code> a <code>300px</code>).</li>
+          <li>Escolha um dos 9 tipos suportados no seletor.</li>
+          <li>Clique em <strong>Gerar Código de Barras</strong> e depois em <strong>Imprimir Código de Barras</strong>, se quiser imprimir.</li>
+        </ol>
+      </article>
+
+      <article class="feature-card">
+        <span class="feature-pill pill-purple">Novo: Guias de Uso</span>
+        <h3>Avisos explicativos ao passar o mouse</h3>
+        <p>
+          Não sabe qual formato escolher? Ao abrir a lista de tipos de código de barras (tanto para gerar quanto para ler) e passar o mouse sobre cada opção, o navegador exibe um aviso explicando onde aquele padrão costuma ser mais usado.
+        </p>
+      </article>
+    </section>
+
+    <h2 class="section-title">Formatos de Código de Barras suportados</h2>
+    <table class="formats-table">
+      <thead>
+        <tr>
+          <th>Formato</th>
+          <th>Onde costuma ser usado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>EAN-13 (GTIN-13)</strong></td>
+          <td>Produtos de supermercado, farmácias e varejo em geral (13 dígitos).</td>
+        </tr>
+        <tr>
+          <td><strong>EAN-8</strong></td>
+          <td>Embalagens pequenas, como doces, cosméticos e canetas (8 dígitos).</td>
+        </tr>
+        <tr>
+          <td><strong>UPC</strong></td>
+          <td>Produtos importados, principalmente dos Estados Unidos e Canadá (12 dígitos).</td>
+        </tr>
+        <tr>
+          <td><strong>ITF-14 (DUN-14)</strong></td>
+          <td>Caixas fechadas, fardos e embalagens de transporte e atacado (14 dígitos).</td>
+        </tr>
+        <tr>
+          <td><strong>Code 128</strong></td>
+          <td>Etiquetas de envio, logística, encomendas, crachás e códigos com letras e números.</td>
+        </tr>
+        <tr>
+          <td><strong>GS1-128</strong></td>
+          <td>Logística e indústria para incluir lote, validade e rastreamento.</td>
+        </tr>
+        <tr>
+          <td><strong>Intercalado 2 de 5 (ITF)</strong></td>
+          <td>Boletos bancários, contas de consumo e guias de pagamento.</td>
+        </tr>
+        <tr>
+          <td><strong>Code 39</strong></td>
+          <td>Crachás, inventário, peças automotivas, bibliotecas e documentos internos.</td>
+        </tr>
+        <tr>
+          <td><strong>Codabar</strong></td>
+          <td>Bancos de sangue, laboratórios, bibliotecas e etiquetas médicas.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="tip-box">
+      <h3>Dicas para melhorar a leitura na tela</h3>
+      <ul>
+        <li><strong>EAN-13 iniciado com zero:</strong> escolha diretamente <strong>EAN-13 (GTIN-13)</strong> na leitura para manter todos os 13 dígitos sem conversão para UPC-A.</li>
+        <li><strong>Boletos e códigos finos:</strong> selecione <strong>Intercalado 2 de 5 (Boleto/ITF)</strong>, deixe uma pequena margem branca nas laterais das barras e use zoom entre <code>100%</code> e <code>125%</code> se necessário.</li>
+      </ul>
+    </div>
+
+    <footer class="footer-actions">
+      <div class="topbar-actions">
+        <a href="boas-vindas.html" class="btn-link">Ver guia de boas-vindas</a>
+        <button id="btn-close-tab" type="button" class="btn-close">Fechar aba</button>
+      </div>
+      <span class="footer-credit">Desenvolvido por <a href="https://github.com/simao-dev" target="_blank">simao.dev</a></span>
+    </footer>
+  </div>
+
+  <script src="pages.js"></script>
+</body>
+</html>

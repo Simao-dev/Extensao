@@ -535,3 +535,19 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         return true;
     }
 });
+
+// ABRE PÁGINA DE BOAS-VINDAS (INSTALAÇÃO) OU NOVIDADES (ATUALIZAÇÃO)
+chrome.runtime.onInstalled.addListener((details) => {
+    if (details.reason === 'install') {
+        chrome.tabs.create({
+            url: chrome.runtime.getURL('boas-vindas.html')
+        });
+    } else if (details.reason === 'update') {
+        const currentVersion = chrome.runtime.getManifest().version;
+        if (details.previousVersion && details.previousVersion !== currentVersion) {
+            chrome.tabs.create({
+                url: chrome.runtime.getURL('novidades.html')
+            });
+        }
+    }
+});
